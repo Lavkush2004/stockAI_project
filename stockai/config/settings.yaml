@@ -1,0 +1,99 @@
+# MANDATORY - all parameters externalized
+data:
+  path: "data/New_Tcsdata (1).csv"
+  date_column: "Date"
+  target_class_column: "Target_Class"
+  target_price_column: "Target_Price"
+  target_return_column: "Target_Return"
+
+split:
+  train_ratio: 0.8
+  val_ratio: 0.1  # from train
+  test_ratio: 0.2
+  chronological: true
+  gap_days: 0   # optional gap between train/test
+
+classification:
+  models:
+    - xgboost
+    - knn
+    - catboost
+  imbalance_method: "smote"  # smote, adasyn, borderline, smoteenn
+  cv_folds: 5
+  cv_type: "TimeSeriesSplit"
+  random_search_iter: 100
+  primary_metric: "f1_macro"
+  secondary_metrics: ["recall_buy", "recall_sell", "precision_buy", "precision_sell"]
+  calibration_method: "isotonic"
+  shap_sample_size: 500
+
+regression:
+  models:
+    - xgboost
+    - lstm
+    - linear
+  cv_folds: 5
+  cv_type: "TimeSeriesSplit"
+  random_search_iter: 100
+  primary_metric: "mae"
+  secondary_metrics: ["rmse", "mape", "directional_accuracy"]
+  prediction_interval_method: "conformal"  # conformal, quantile, bootstrap
+  confidence_level: 0.95
+
+features:
+  classification:
+    - "RSI"
+    - "MACD"
+    - "MACD_Signal"
+    - "BB_Upper"
+    - "BB_Middle"
+    - "BB_Lower"
+    - "Daily_Return"
+    - "Open_Close_Diff"
+    - "High_Low_Diff"
+    - "MA_10"
+    - "MA_20"
+    - "MA_50"
+    - "Close_Lag_1"
+    - "Close_Lag_5"
+    - "Close_Lag_10"
+    - "Close_Lag_20"
+    - "Volume_Change"
+    - "Volume_MA"
+    - "NIFTY_Return"
+    - "NIFTY_Volatility"
+    - "SP500"
+    - "NASDAQ"
+    - "VIX"
+    - "CRUDE_OIL"
+  regression:
+    # Classification features PLUS:
+    - "Open_df"
+    - "High_df"
+    - "Low_df"
+    - "Close_df"
+    - "Adj Close"
+    - "NIFTY_Close"
+    - "SENSEX"
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+  timeout: 30
+  max_batch_size: 100
+  enable_drift_detection: true
+  psi_threshold: 0.2
+  classification_model_path: "models/classification/catboost/catboost_model.joblib"
+  classification_calibrator_path: "models/classification/catboost_calibrator.joblib"
+  classification_metadata_path: "models/classification/catboost_calibrated/catboost_calibrated_metadata.json"
+  regression_model_path: "models/regression/xgboost/xgboost_reg_model.joblib"
+  regression_metadata_path: "models/regression/xgboost/xgboost_reg_metadata.json"
+  regression_training_summary_path: "models/regression/training_summary.json"
+  classification_confidence_threshold: 0.6
+  drift_zscore_threshold: 3.0
+  max_relative_interval_width: 0.25
+  cors_origins:
+    - "http://localhost:3000"
+    - "http://127.0.0.1:3000"
+    - "http://localhost:5173"
+    - "http://127.0.0.1:5173"

@@ -1,0 +1,29 @@
+# Python environments and bytecode
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Test and tool output
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Local editor and OS files
+.DS_Store
+.idea/
+.vscode/
+CLAUDE.md
+
+# Training logs and local secrets
+catboost_info/
+.env
+.env.*
+!.env.example
+
+# Build output
+build/
+dist/
+*.egg-info/

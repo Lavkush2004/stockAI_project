@@ -1,0 +1,91 @@
+{
+  "classification": {
+    "best_model": "catboost",
+    "test_metrics": {
+      "classification_report": {
+        "HOLD": {
+          "precision": 0.5833333333333334,
+          "recall": 0.6021505376344086,
+          "f1-score": 0.5925925925925926,
+          "support": 186.0
+        },
+        "BUY": {
+          "precision": 0.23958333333333334,
+          "recall": 0.38333333333333336,
+          "f1-score": 0.2948717948717949,
+          "support": 60.0
+        },
+        "SELL": {
+          "precision": 0.10714285714285714,
+          "recall": 0.04285714285714286,
+          "f1-score": 0.061224489795918366,
+          "support": 70.0
+        },
+        "accuracy": 0.43670886075949367,
+        "macro avg": {
+          "precision": 0.3100198412698413,
+          "recall": 0.3427803379416283,
+          "f1-score": 0.3162296257534353,
+          "support": 316.0
+        },
+        "weighted avg": {
+          "precision": 0.4125791139240506,
+          "recall": 0.43670886075949367,
+          "f1-score": 0.4183552031653297,
+          "support": 316.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          112,
+          54,
+          20
+        ],
+        [
+          32,
+          23,
+          5
+        ],
+        [
+          48,
+          19,
+          3
+        ]
+      ],
+      "macro_f1": 0.3162296257534353,
+      "weighted_f1": 0.4183552031653297,
+      "accuracy": 0.43670886075949367,
+      "recall_buy": 0.38333333333333336,
+      "recall_sell": 0.04285714285714286,
+      "precision_buy": 0.23958333333333334,
+      "precision_sell": 0.10714285714285714,
+      "log_loss": 1.422722409963489
+    },
+    "calibration_metrics": {
+      "brier_score_overall": 0.2222222222222223,
+      "log_loss": 1.0986122886681096,
+      "per_class": {
+        "class_0": {
+          "brier": 0.3073136427566808
+        },
+        "class_1": {
+          "brier": 0.1744022503516175
+        },
+        "class_2": {
+          "brier": 0.18495077355836853
+        }
+      }
+    }
+  },
+  "regression": {
+    "best_model": "xgboost",
+    "test_metrics": {
+      "mae": 110.6375469738924,
+      "rmse": 136.53694373830027,
+      "mape": 0.04498731296763538,
+      "r2": 0.898495909094517,
+      "interval_coverage": 1.0,
+      "interval_avg_width": "1335.7257"
+    }
+  }
+}

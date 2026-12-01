@@ -1,0 +1,34 @@
+{
+  "best_model": "xgboost",
+  "test_metrics": {
+    "mae": 110.6375469738924,
+    "rmse": 136.53694373830027,
+    "mape": 0.04498731296763538,
+    "r2": 0.898495909094517,
+    "interval_coverage": 1.0,
+    "interval_avg_width": "1335.7257"
+  },
+  "training_time_seconds": 0.5378260612487793,
+  "split_info": {
+    "train_size": 1468,
+    "val_size": 314,
+    "test_size": 316,
+    "train_date_range": [
+      "2018-04-02 00:00:00",
+      "2024-03-07 00:00:00"
+    ],
+    "val_date_range": [
+      "2024-03-11 00:00:00",
+      "2025-06-19 00:00:00"
+    ],
+    "test_date_range": [
+      "2025-06-20 00:00:00",
+      "2026-09-29 00:00:00"
+    ],
+    "ratios": {
+      "train": 0.7,
+      "val": 0.15,
+      "test": 0.15
+    }
+  }
+}

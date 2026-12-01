@@ -1,0 +1,235 @@
+# Feature Registry - Single source of truth for all features
+# Each feature has metadata for validation, documentation, and drift detection
+# REDUCED SET: Removed redundant/leaky features for better performance
+
+features:
+  # === Technical Indicators (Core - Non-Redundant) ===
+  RSI:
+    type: "technical"
+    description: "Relative Strength Index (14-period) - Momentum oscillator"
+    dtype: "float64"
+    range: [0, 100]
+    classification: true
+    regression: true
+    source: "precomputed"
+    importance_tier: 1
+
+  MACD:
+    type: "technical"
+    description: "MACD line (12, 26, 9) - Trend + momentum"
+    dtype: "float64"
+    classification: true
+    regression: true
+    source: "precomputed"
+    importance_tier: 1
+
+  # Removed: MACD_Signal (derived from MACD, redundant)
+  # Removed: BB_Upper, BB_Middle, BB_Lower (all derived from MA_20 + std)
+
+  # === Price Action ===
+  Daily_Return:
+    type: "price_action"
+    description: "Daily percentage return - Price momentum"
+    dtype: "float64"
+    classification: true
+    regression: true
+    source: "precomputed"
+    importance_tier: 1
+
+  High_Low_Diff:
+    type: "price_action"
+    description: "High - Low price range - Volatility proxy"
+    dtype: "float64"
+    classification: true
+    regression: true
+    source: "precomputed"
+    importance_tier: 2
+
+  # Removed: Open_Close_Diff (correlates with Daily_Return)
+
+  # === Moving Averages (Single representative) ===
+  MA_20:
+    type: "trend"
+    description: "20-period Moving Average - Primary trend indicator (replaces MA_10, MA_50, BB_Middle)"
+    dtype: "float64"
+    classification: false
+    regression: true
+    source: "precomputed"
+    importance_tier: 1
+
+  # Removed: MA_10, MA_50 (highly correlated with MA_20)
+
+  # === Lag Features (Most Important Only) ===
+  Close_Lag_1:
+    type: "lag"
+    description: "Previous day close price - Strongest predictor"
+    dtype: "float64"
+    lag_days: 1
+    classification: false
+    regression: true
+    source: "precomputed"
+    importance_tier: 1
+
+  Close_Lag_5:
+    type: "lag"
+    description: "5-day lag close price - Weekly pattern"
+    dtype: "float64"
+    lag_days: 5
+    classification: false
+    regression: true
+    source: "precomputed"
+    importance_tier: 2
+
+  # Removed: Close_Lag_10, Close_Lag_20 (diminishing returns)
+
+  # === Volume (Single representative) ===
+  Volume_MA:
+    type: "volume"
+    description: "Volume Moving Average - Volume trend (not raw)"
+    dtype: "float64"
+    classification: true
+    regression: true
+    source: "precomputed"
+    importance_tier: 2
+
+  # Removed: Volume_df (raw, noisy), Volume_Change (derived from MA)
+
+  # === Market Context (Non-Redundant) ===
+  NIFTY_Return:
+    type: "market"
+    description: "NIFTY50 daily return - Market direction"
+    dtype: "float64"
+    classification: true
+    regression: true
+    source: "precomputed"
+    importance_tier: 1
+
+  NIFTY_Volatility:
+    type: "market"
+    description: "NIFTY50 rolling volatility - Market regime"
+    dtype: "float64"
+    classification: true
+    regression: true
+    source: "precomputed"
+    importance_tier: 2
+
+  SP500:
+    type: "market"
+    description: "S&P 500 index level - Global market proxy"
+    dtype: "float64"
+    classification: false
+    regression: true
+    source: "precomputed"
+    importance_tier: 2
+
+  # Removed: NASDAQ (correlates with SP500), NIFTY50 (duplicate of NIFTY_Close), SENSEX (correlates with NIFTY)
+
+  VIX:
+    type: "market"
+    description: "Volatility Index (fear gauge) - Volatility regime"
+    dtype: "float64"
+    classification: true
+    regression: true
+    source: "precomputed"
+    importance_tier: 1
+
+  # Removed: CRUDE_OIL, GOLD (weak link to TCS, low predictive value)
+
+  # === Price Levels (Single Representative) ===
+  Close_df:
+    type: "price_level"
+    description: "Closing price - Primary price level (replaces Open/High/Low/Adj Close)"
+    dtype: "float64"
+    classification: false
+    regression: true
+    source: "raw"
+    importance_tier: 1
+
+  NIFTY_Close:
+    type: "market_level"
+    description: "NIFTY50 index close level - Market level"
+    dtype: "float64"
+    classification: true
+    regression: true
+    source: "precomputed"
+    importance_tier: 1
+
+  # Removed: Open_df, High_df, Low_df, Adj Close (all ~0.99+ correlation with Close_df)
+  # Removed: SENSEX (redundant with NIFTY_Close)
+
+  # === Removed Features (Data Leakage / Redundant) ===
+  # Target_Return - REMOVED: Data leakage (target leakage)
+  # MACD_Signal - REMOVED: Derived from MACD
+  # BB_Upper, BB_Middle, BB_Lower - REMOVED: Derived from MA_20
+  # MA_10, MA_50 - REMOVED: Correlated with MA_20
+  # Volume_df, Volume_Change - REMOVED: Redundant with Volume_MA
+  # Close_Lag_10, Close_Lag_20 - REMOVED: Diminishing returns
+  # Open_df, High_df, Low_df, Adj Close - REMOVED: Correlated with Close_df
+  # SP500 kept, NASDAQ/NIFTY50/SENSEX - REMOVED: Redundant
+  # CRUDE_OIL, GOLD - REMOVED: Low predictive value for TCS
+
+# === Target Variables ===
+targets:
+  Target_Class:
+    type: "classification_target"
+    description: "Next day signal: HOLD, BUY, SELL"
+    dtype: "category"
+    classes: ["HOLD", "BUY", "SELL"]
+    task: "classification"
+    forbidden_as_feature: true
+
+  Target_Price:
+    type: "regression_target"
+    description: "Next day target price"
+    dtype: "float64"
+    task: "regression"
+    forbidden_as_feature: true
+
+  Target_Return:
+    type: "regression_target"
+    description: "Next day target return %"
+    dtype: "float64"
+    task: "regression"
+    forbidden_as_feature: true  # FIXED: No longer used as feature (data leakage)
+
+# === Excluded Columns ===
+excluded:
+  - "Date"
+
+# === Feature Groups for Selection ===
+groups:
+  technical_core: ["RSI", "MACD"]
+  price_action: ["Daily_Return", "High_Low_Diff"]
+  trend: ["MA_20"]
+  lag: ["Close_Lag_1", "Close_Lag_5"]
+  volume: ["Volume_MA"]
+  market_returns: ["NIFTY_Return", "NIFTY_Volatility"]
+  market_levels: ["SP500", "VIX"]
+  price_levels: ["Close_df", "NIFTY_Close"]
+
+# Classification feature list (REDUCED: 15 -> 8 features)
+classification_features:
+  - "RSI"
+  - "MACD"
+  - "Daily_Return"
+  - "High_Low_Diff"
+  - "Volume_MA"
+  - "NIFTY_Return"
+  - "NIFTY_Volatility"
+  - "VIX"
+
+# Regression feature list (REDUCED: 32 -> 12 features)
+regression_features:
+  - "Close_df"
+  - "RSI"
+  - "MACD"
+  - "MA_20"
+  - "Daily_Return"
+  - "High_Low_Diff"
+  - "Volume_MA"
+  - "Close_Lag_1"
+  - "Close_Lag_5"
+  - "NIFTY_Return"
+  - "NIFTY_Close"
+  - "SP500"
+  - "VIX"

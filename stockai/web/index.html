@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b1110" />
+    <meta name="description" content="TCS stock signal and price predictions from stockAI." />
+    <title>stockAI — TCS market intelligence</title>
+    <link rel="stylesheet" href="/assets/app.css" />
+    <script src="/assets/app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="stockAI home">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="brand-name">stock<span>AI</span></span>
+          <span class="brand-divider"></span>
+          <span class="brand-product">MARKET INTELLIGENCE</span>
+        </a>
+        <nav class="top-nav" aria-label="Main navigation">
+          <a class="nav-link active" href="#workspace">Predict</a>
+          <a class="nav-link" href="/docs" target="_blank" rel="noreferrer">API docs <span aria-hidden="true">↗</span></a>
+        </nav>
+        <div class="top-actions">
+          <span class="connection-pill" id="connection-pill"><i></i><span id="connection-label">Connecting</span></span>
+          <span class="avatar" aria-label="TCS market workspace">T</span>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span> TATA CONSULTANCY SERVICES <span class="eyebrow-dot">·</span> NSE: TCS</div>
+            <h1>See the signal.<br /><em>Explore the next move.</em></h1>
+            <p>Run the trained models on market features and inspect their outlook, confidence, and prediction range.</p>
+            <div class="hero-meta">
+              <span class="live-indicator"><i></i> MODEL SERVICE <b id="service-state">CHECKING</b></span>
+              <span class="meta-separator"></span>
+              <span class="hero-date" id="today-date"></span>
+            </div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="orbit orbit-one"></div>
+            <div class="orbit orbit-two"></div>
+            <div class="orbit orbit-three"></div>
+            <div class="orbit-core"><span>₹</span></div>
+            <div class="orbit-label label-top">MODEL OUTPUT <b>01 / 02</b></div>
+            <div class="orbit-label label-bottom">TCS <b>·</b> DAILY FORECAST</div>
+            <div class="orbit-point point-one"></div><div class="orbit-point point-two"></div>
+          </div>
+        </section>
+
+        <section class="overview-grid" aria-label="Model overview">
+          <article class="overview-card">
+            <div class="overview-icon icon-signal">↗</div>
+            <div class="overview-content"><span class="card-kicker">SIGNAL MODEL</span><strong id="classification-model">Loading…</strong><span class="card-foot" id="classification-metric">Three classes · HOLD / BUY / SELL</span></div>
+            <span class="card-index">01</span>
+          </article>
+          <article class="overview-card">
+            <div class="overview-icon icon-price">₹</div>
+            <div class="overview-content"><span class="card-kicker">PRICE MODEL</span><strong id="regression-model">Loading…</strong><span class="card-foot" id="regression-metric">Next-day estimate · INR</span></div>
+            <span class="card-index">02</span>
+          </article>
+          <article class="overview-card overview-card-wide">
+            <div class="overview-icon icon-data">⌁</div>
+            <div class="overview-content"><span class="card-kicker">MODEL INPUTS</span><strong><span id="classification-count">—</span> signal <span class="count-divider">/</span> <span id="regression-count">—</span> price features</strong><span class="card-foot">Required fields are loaded from the model metadata</span></div>
+            <a class="card-action" href="#workspace" aria-label="Go to prediction workspace">↓</a>
+          </article>
+        </section>
+
+        <section class="workspace" id="workspace">
+          <div class="workspace-heading">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span> PREDICTION WORKSPACE</div><h2>Build a forecast</h2></div>
+            <span class="workspace-index">01 <i>/</i> 02</span>
+          </div>
+
+          <div class="workspace-grid">
+            <section class="input-panel panel">
+              <div class="panel-heading">
+                <div><span class="panel-kicker">01 — CONFIGURE</span><h3>Market inputs</h3></div>
+                <span class="required-note"><i></i> REQUIRED</span>
+              </div>
+              <div class="mode-switch" role="tablist" aria-label="Prediction type">
+                <button class="mode-button active" id="mode-classification" type="button" role="tab" aria-selected="true" data-mode="classification"><span class="mode-symbol">◈</span> Signal</button>
+                <button class="mode-button" id="mode-regression" type="button" role="tab" aria-selected="false" data-mode="regression"><span class="mode-symbol">⌁</span> Price target</button>
+              </div>
+              <div class="form-context"><span id="form-description">Estimate the next trading signal from technical and market indicators.</span><span class="mono-tag" id="feature-count-tag">— FEATURES</span></div>
+              <form id="prediction-form" novalidate>
+                <div class="feature-fields" id="feature-fields"><div class="loading-fields"><span class="loader"></span> Loading model inputs</div></div>
+                <div class="form-options" id="form-options"></div>
+                <div class="form-error" id="form-error" role="alert" hidden></div>
+                <button class="submit-button" id="submit-button" type="submit" disabled>
+                  <span id="submit-label">Generate signal</span><span class="button-arrow" aria-hidden="true">↗</span>
+                </button>
+                <p class="form-footnote"><span aria-hidden="true">ⓘ</span> Predictions reflect model outputs and historical training data.</p>
+              </form>
+            </section>
+
+            <section class="result-panel panel" id="result-panel" aria-live="polite">
+              <div class="panel-heading result-heading">
+                <div><span class="panel-kicker">02 — MODEL RESPONSE</span><h3>Your outlook</h3></div>
+                <span class="result-timestamp" id="result-timestamp">AWAITING INPUT</span>
+              </div>
+              <div class="empty-result" id="empty-result">
+                <div class="empty-graphic"><span class="empty-ring ring-a"></span><span class="empty-ring ring-b"></span><span class="empty-center">✳</span><span class="empty-spark spark-a"></span><span class="empty-spark spark-b"></span></div>
+                <h4>Start with the market</h4>
+                <p>Enter the required features, then run either model to see its forecast here.</p>
+                <div class="empty-legend"><span><i class="legend-signal"></i> CLASSIFICATION</span><span><i class="legend-price"></i> REGRESSION</span></div>
+              </div>
+              <div class="result-content" id="result-content" hidden></div>
+            </section>
+          </div>
+        </section>
+
+        <footer class="footer">
+          <a class="footer-brand" href="/">stock<span>AI</span></a>
+          <span>MODEL-DRIVEN MARKET EXPLORATION</span>
+          <span class="footer-right">LOCAL WORKSPACE <i></i></span>
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>
