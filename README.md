@@ -17,6 +17,10 @@ Open [http://127.0.0.1:8000](http://127.0.0.1:8000) for the dashboard. The API s
 
 The dashboard loads required inputs from model metadata. **Fill example** generates new sample values for the selected model; it does not fetch live market data.
 
+## Deploy on Render
+
+The repository includes a Render Blueprint in `render.yaml`. In the Render dashboard, create a new Blueprint and connect `Lavkush2004/stockAI_project`; Render will use the runtime-only dependencies in `requirements-api.txt` and start the API and dashboard together. The service is configured for Render's free plan, which may sleep after inactivity and can take about a minute to wake. It is intended for a demo, not production use. See [Render's free instance limitations](https://render.com/docs/free).
+
 ## API
 
 - `GET /health` reports model availability and calibration/drift reference status.
