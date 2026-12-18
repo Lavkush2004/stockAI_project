@@ -94,6 +94,36 @@
   }
   function clearError() { $("form-error").hidden = true; $("form-error").textContent = ""; }
   function showError(message) { $("form-error").textContent = message; $("form-error").hidden = false; }
+  const wait = (milliseconds) => new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+  async function fetchJSON(path) {
+    let lastError;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        const response = await fetch(path, { cache: "no-store" });
+        if (!response.ok) {
+          lastError = new Error(`${path} returned HTTP ${response.status}`);
+          if (response.status < 500 && response.status !== 408 && response.status !== 429) break;
+        } else {
+          try { return await response.json(); }
+          catch { lastError = new Error(`${path} returned invalid JSON`); break; }
+        }
+      } catch (error) {
+        lastError = new Error(`${path} could not be reached (${error.message || "network error"})`);
+      }
+      if (attempt < 2) await wait(500 * (attempt + 1));
+    }
+    throw lastError || new Error(`${path} could not be loaded`);
+  }
+  function renderLoadError(error) {
+    const host = $("feature-fields");
+    host.innerHTML = `<div class="loading-fields">${escapeHTML(error.message)}. Check your connection, then retry.</div>`;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "sample-button";
+    button.textContent = "Retry connection";
+    button.addEventListener("click", load);
+    host.append(button);
+  }
   function percent(number) { return `${(number * 100).toFixed(1)}%`; }
   function money(number) { return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(number); }
   function resultBase(response) {
@@ -122,7 +152,7 @@
   async function load() {
     $("today-date").textContent = new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(new Date()).toUpperCase();
     try {
-      const [health, features, info, sample] = await Promise.all(["/health", "/features", "/model/info", "/features/sample"].map(async (path) => { const response = await fetch(path); if (!response.ok) throw new Error(`${path}: ${response.status}`); return response.json(); }));
+      const [health, features, info, sample] = await Promise.all(["/health", "/features", "/model/info", "/features/sample"].map(fetchJSON));
       state.features = features; state.sample = sample; state.ready = health.status === "healthy";
       setConnection(state.ready, state.ready ? "Models ready" : "Models unavailable");
       $("classification-count").textContent = features.classification.length; $("regression-count").textContent = features.regression.length;
@@ -132,11 +162,14 @@
       $("classification-metric").textContent = Object.entries(cMetrics).slice(0, 2).map(([key, value]) => `${key}: ${typeof value === "number" ? value.toFixed(3) : value}`).join(" · ") || "Three classes · HOLD / BUY / SELL";
       $("regression-metric").textContent = Object.entries(rMetrics).slice(0, 2).map(([key, value]) => `${key}: ${typeof value === "number" ? value.toFixed(3) : value}`).join(" · ") || "Next-day estimate · INR";
       renderOptions(); renderFields();
-      if (!state.ready) showError("The web page is available, but the prediction models did not load. Check the server terminal for artifact details.");
+      if (!state.ready) {
+        renderLoadError(new Error("The prediction service responded but its models are unavailable"));
+        showError("The page loaded, but the prediction models are unavailable. Try again shortly.");
+      }
     } catch (error) {
       setConnection(false, "Service offline");
-      $("feature-fields").innerHTML = '<div class="loading-fields">Could not load model features.</div>';
-      showError("Cannot reach the prediction service. Keep the local server running, then reload this page.");
+      renderLoadError(error);
+      showError(`Could not load the prediction service (${error.message}). Use Retry connection or check the network.`);
     }
   }
   document.querySelectorAll(".mode-button").forEach((button) => button.addEventListener("click", () => chooseMode(button.dataset.mode)));
